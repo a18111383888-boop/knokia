@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<title>创造汽机门市管理系统</title>
+<style>
+:root {
+  --bg: #000000;
+  --card: #1c1c1e;
+  --card-hover: #2c2c2e;
+  --border: rgba(255,255,255,0.08);
+  --text: #f5f5f7;
+  --text-muted: #86868b;
+  --primary: #0a84ff;
+  --primary-hover: #409cff;
+  --success: #30d158;
+  --danger: #ff453a;
+  --warning: #ff9f0a;
+  --accent: #bf5af2;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.4;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 0 20px;
+  margin-bottom: 28px;
+  gap: 16px;
+}
+header h1 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: var(--card);
+  padding: 6px;
+  border-radius: 14px;
+}
+nav button {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+  box-shadow: none;
+}
+nav button.active {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 2px 0 #0066cc, 0 3px 8px rgba(10,132,255,0.3);
+}
+nav button:active {
+  transform: scale(0.96);
+}
+nav button:hover:not(.active) {
+  background: var(--card-hover);
+  color: var(--text);
+}
+.section { display: none; }
+.section.active { display: block; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.card {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 20px;
+  text-align: center;
+  transition: transform 0.2s ease;
+}
+.card:hover { transform: translateY(-2px); }
+.card .label { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 6px; font-weight: 500; }
+.card .value { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.5px; }
+.card .value.positive { color: var(--success); }
+.card .value.negative { color: var(--danger); }
+.card .value.warning { color: var(--warning); }
+.toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+input, select, textarea {
+  background: var(--card);
+  border: none;
+  color: var(--text);
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+button.btn {
+  background: linear-gradient(180deg, #3a9eff 0%, var(--primary) 100%);
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 0 #0066cc, 0 6px 12px rgba(0,0,0,0.3);
+  transition: all 0.1s ease;
+  transform: translateY(0);
+  position: relative;
+}
+button.btn:hover {
+  background: linear-gradient(180deg, #5ab0ff 0%, var(--primary-hover) 100%);
+}
+button.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #0066cc, 0 2px 6px rgba(0,0,0,0.3);
+}
+button.btn.secondary {
+  background: linear-gradient(180deg, #3a3a3c 0%, #2c2c2e 100%);
+  color: var(--text);
+  box-shadow: 0 4px 0 #1a1a1c, 0 6px 12px rgba(0,0,0,0.3);
+}
+button.btn.secondary:active {
+  box-shadow: 0 1px 0 #1a1a1c, 0 2px 6px rgba(0,0,0,0.3);
+}
+button.btn.danger {
+  background: linear-gradient(180deg, #ff6b63 0%, var(--danger) 100%);
+  box-shadow: 0 4px 0 #cc2e24, 0 6px 12px rgba(0,0,0,0.3);
+}
+button.btn.danger:active {
+  box-shadow: 0 1px 0 #cc2e24, 0 2px 6px rgba(0,0,0,0.3);
+}
+button.btn.success {
+  background: linear-gradient(180deg, #5ee47a 0%, var(--success) 100%);
+  box-shadow: 0 4px 0 #1a9a3a, 0 6px 12px rgba(0,0,0,0.3);
+}
+button.btn.success:active {
+  box-shadow: 0 1px 0 #1a9a3a, 0 2px 6px rgba(0,0,0,0.3);
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--card);
+  border-radius: 18px;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+th, td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+th { color: var(--text-muted); font-weight: 500; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+tr:last-child td { border-bottom: none; }
+tr:hover { background: var(--card-hover); }
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.badge.in { background: rgba(10,132,255,0.15); color: #64d2ff; }
+.badge.sold { background: rgba(48,209,88,0.15); color: #30d158; }
+.badge.unpaid { background: rgba(255,159,10,0.15); color: #ff9f0a; }
+.badge.paid { background: rgba(48,209,88,0.15); color: #30d158; }
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal.show { display: flex; }
+.modal-content {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 28px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.modal-content h2 { margin-bottom: 20px; font-weight: 600; text-align: center; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; margin-bottom: 6px; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+.form-group input, .form-group select { width: 100%; }
+.modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+.empty { text-align: center; padding: 48px; color: var(--text-muted); }
+.search-box { flex: 1; min-width: 180px; max-width: 280px; }
+@media (max-width: 768px) {
+  header h1 { font-size: 1.3rem; }
+  .cards { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .card { padding: 16px; border-radius: 14px; }
+  .card .value { font-size: 1.3rem; }
+  nav { width: 100%; }
+  nav button { flex: 1; padding: 8px 10px; font-size: 0.8rem; }
+  table { font-size: 0.8rem; }
+  th, td { padding: 8px 6px; }
+  nav button { padding: 6px 10px; font-size: 0.8rem; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>创造汽机门市管理系统</h1>
+    <nav>
+      <button class="active" data-section="dashboard">总览</button>
+      <button data-section="phones">手机库存</button>
+      <button data-section="accessories">配件消耗</button>
+      <button data-section="expenses">门店杂费</button>
+      <button data-section="investments">资金投入</button>
+    </nav>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center">
+      <button class="btn secondary" style="padding:6px 12px;font-size:0.85rem" onclick="exportData()">导出数据</button>
+      <button class="btn secondary" style="padding:6px 12px;font-size:0.85rem" onclick="document.getElementById('import-file').click()">导入数据</button>
+      <button class="btn secondary" style="padding:6px 12px;font-size:0.85rem" onclick="exportImage()">导出图片</button>
+      <button class="btn secondary" style="padding:6px 12px;font-size:0.85rem" onclick="exportTable()">导出表格</button>
+      <button class="btn secondary" style="padding:6px 12px;font-size:0.85rem" onclick="document.getElementById('import-table-file').click()">导入表格</button>
+      <input type="file" id="import-table-file" accept=".csv,.xlsx,.xls" style="display:none" onchange="importTable(this)">
+      <button class="btn secondary" style="padding:6px 12px;font-size:0.85rem" onclick="openTransferModal()">调拨杂费</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
+    </div>
+  </header>
+
+  <!-- Dashboard -->
+  <section id="dashboard" class="section active">
+    <div class="cards" id="dash-cards"></div>
+    <div class="card">
+      <h3 style="margin-bottom:12px">最近手机</h3>
+      <div id="recent-phones"></div>
+    </div>
+  </section>
+
+  <!-- Phones -->
+  <section id="phones" class="section">
+    <div class="toolbar">
+      <input type="text" class="search-box" id="phone-search" placeholder="搜索型号、颜色...">
+      <select id="phone-filter">
+        <option value="all">全部状态</option>
+        <option value="在库">在库</option>
+        <option value="已售">已售</option>
+      </select>
+      <select id="phone-sort" onchange="renderPhones()">
+        <option value="date-desc">日期（新→旧）</option>
+        <option value="date-asc">日期（旧→新）</option>
+        <option value="buy-desc">收价（高→低）</option>
+        <option value="buy-asc">收价（低→高）</option>
+        <option value="profit-desc">利润（高→低）</option>
+      </select>
+      <button class="btn" onclick="openPhoneModal()">+ 新增手机</button>
+    </div>
+    <div id="phone-summary" class="cards" style="margin-bottom:16px"></div>
+    <div style="overflow-x:auto">
+      <table id="phones-table">
+        <thead>
+          <tr>
+            <th>日期</th><th>型号</th><th>序列号</th><th>内存</th><th>颜色</th><th>收价</th><th>卖价</th><th>利润</th><th>状态</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Accessories -->
+  <section id="accessories" class="section">
+    <div class="toolbar">
+      <input type="text" class="search-box" id="acc-search" placeholder="搜索配件名称...">
+      <button class="btn" onclick="openAccModal()">+ 新增配件</button>
+    </div>
+    <div id="acc-summary" class="cards" style="margin-bottom:16px"></div>
+    <div style="overflow-x:auto">
+      <table id="acc-table">
+        <thead>
+          <tr>
+            <th>品牌</th><th>名称</th><th>成本价</th><th>数量</th><th>总消耗</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Expenses -->
+  <section id="expenses" class="section">
+    <div class="toolbar">
+      <input type="text" class="search-box" id="exp-search" placeholder="搜索费用名称...">
+      <select id="exp-sort" onchange="renderExpenses()">
+        <option value="id-desc">最新优先</option>
+        <option value="amount-desc">金额（高→低）</option>
+        <option value="amount-asc">金额（低→高）</option>
+        <option value="name">名称</option>
+      </select>
+      <button class="btn" onclick="openExpModal()">+ 新增杂费</button>
+    </div>
+    <div id="exp-summary" class="cards" style="margin-bottom:16px"></div>
+    <div style="overflow-x:auto">
+      <table id="exp-table">
+        <thead>
+          <tr>
+            <th>类型</th><th>名称</th><th>金额</th><th>数量</th><th>合计</th><th>状态</th><th>付款人</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Investments -->
+  <section id="investments" class="section">
+    <div class="toolbar">
+      <button class="btn" onclick="openInvModal()">+ 新增投入</button>
+    </div>
+    <div id="inv-summary" class="cards" style="margin-bottom:16px"></div>
+    <div style="overflow-x:auto">
+      <table id="inv-table">
+        <thead>
+          <tr>
+            <th>日期</th><th>金额</th><th>用途</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Phone Modal -->
+<div class="modal" id="phone-modal">
+  <div class="modal-content">
+    <h2 id="phone-modal-title">新增手机</h2>
+    <form id="phone-form">
+      <input type="hidden" id="phone-id">
+      <div class="form-group"><label>日期</label><input type="date" id="phone-date" required></div>
+      <div class="form-group"><label>品牌型号</label><input type="text" id="phone-model" required placeholder="如：苹果15pro"></div>
+      <div class="form-group"><label>序列号</label><input type="text" id="phone-sn" placeholder="IMEI / 序列号"></div>
+      <div class="form-group"><label>内存</label><input type="text" id="phone-memory" placeholder="如：256"></div>
+      <div class="form-group"><label>颜色</label><input type="text" id="phone-color"></div>
+      <div class="form-group"><label>收价</label><input type="number" id="phone-buy" step="0.01" required></div>
+      <div class="form-group"><label>卖价（未卖留空）</label><input type="number" id="phone-sell" step="0.01"></div>
+      <div class="form-group"><label>库存状态</label>
+        <select id="phone-status">
+          <option value="在库">在库</option>
+          <option value="已售">已售</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" onclick="closeModal('phone-modal')">取消</button>
+        <button type="submit" class="btn">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Accessory Modal -->
+<div class="modal" id="acc-modal">
+  <div class="modal-content">
+    <h2 id="acc-modal-title">新增配件</h2>
+    <form id="acc-form">
+      <input type="hidden" id="acc-id">
+      <div class="form-group"><label>品牌</label><input type="text" id="acc-brand"></div>
+      <div class="form-group"><label>名称</label><input type="text" id="acc-name" required></div>
+      <div class="form-group"><label>成本价</label><input type="number" id="acc-cost" step="0.01" required></div>
+      <div class="form-group"><label>数量</label><input type="number" id="acc-qty" required></div>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" onclick="closeModal('acc-modal')">取消</button>
+        <button type="submit" class="btn">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal" id="exp-modal">
+  <div class="modal-content">
+    <h2 id="exp-modal-title">新增杂费</h2>
+    <form id="exp-form">
+      <input type="hidden" id="exp-id">
+      <div class="form-group"><label>类型</label>
+        <select id="exp-type">
+          <option value="支出">支出</option>
+          <option value="入账">入账</option>
+          <option value="提现">提现</option>
+        </select>
+      </div>
+      <div class="form-group"><label>名称</label><input type="text" id="exp-name" required></div>
+      <div class="form-group"><label>金额</label><input type="number" id="exp-unit" step="0.01" required></div>
+      <div class="form-group"><label>数量</label><input type="number" id="exp-qty" value="1" required></div>
+      <div class="form-group"><label>已付/未付</label>
+        <select id="exp-paid">
+          <option value="已付">已付</option>
+          <option value="未付">未付</option>
+        </select>
+      </div>
+      <div class="form-group"><label>实际付款人</label>
+        <select id="exp-payer">
+          <option value="周雄">周雄</option>
+          <option value="公款">公款</option>
+          <option value="公款（机款）">公款（机款）</option>
+          <option value="未付">未付</option>
+        </select>
+      </div>
+      <div class="form-group"><label>是否报销</label>
+        <select id="exp-reimb">
+          <option value="已报销">已报销</option>
+          <option value="未报销">未报销</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" onclick="closeModal('exp-modal')">取消</button>
+        <button type="submit" class="btn">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Investment Modal -->
+<div class="modal" id="inv-modal">
+  <div class="modal-content">
+    <h2 id="inv-modal-title">新增资金投入</h2>
+    <form id="inv-form">
+      <input type="hidden" id="inv-id">
+      <div class="form-group"><label>日期</label><input type="date" id="inv-date" required></div>
+      <div class="form-group"><label>金额</label><input type="number" id="inv-amount" step="0.01" required></div>
+      <div class="form-group"><label>用途</label><input type="text" id="inv-purpose" required placeholder="如：收机器资金"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" onclick="closeModal('inv-modal')">取消</button>
+        <button type="submit" class="btn">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Transfer Modal -->
+<div class="modal" id="transfer-modal">
+  <div class="modal-content">
+    <h2>从收机公款调拨杂费</h2>
+    <form id="transfer-form">
+      <div class="form-group"><label>调拨金额</label><input type="number" id="transfer-amount" step="0.01" required></div>
+      <div class="form-group"><label>备注</label><input type="text" id="transfer-note" placeholder="如：杂费不足"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" onclick="closeModal('transfer-modal')">取消</button>
+        <button type="submit" class="btn">确认调拨</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ========== Data Store ==========
+const DB_KEY = 'chuangzao_store_v4_1225';
+let data = loadData();
+
+function loadData() {
+  const saved = localStorage.getItem(DB_KEY);
+  if (saved) return JSON.parse(saved);
+  // Initial data based on 12.25 spreadsheet
+  return {
+    phones: [
+      {id:1, date:'2026-12-07', model:'苹果12', memory:'128', color:'绿色', buy:650, sell:null, status:'在库'},
+      {id:2, date:'2026-12-07', model:'苹果17pm', memory:'256', color:'白色', buy:6500, sell:6784.8, status:'已售'},
+      {id:3, date:'2026-12-8', model:'红米note14pro', memory:'12+512', color:'白色', buy:700, sell:750, status:'已售'},
+      {id:4, date:'2026-12-8', model:'美版无锁16e', memory:'128', color:'黑色', buy:1960, sell:null, status:'在库'},
+      {id:5, date:'2026-12-8', model:'美版无锁16e', memory:'128', color:'黑色', buy:1960, sell:2300, status:'已售'},
+      {id:6, date:'2026-12-8', model:'美版有锁17pm', memory:'256', color:'橙色', buy:6010, sell:6500, status:'已售'},
+      {id:7, date:'2026-12-8', model:'美版有锁17pm', memory:'256', color:'橙色', buy:6010, sell:null, status:'在库'},
+      {id:8, date:'2026-12-8', model:'华为mate x5', memory:'16+512', color:'蓝色', buy:3700, sell:3900, status:'已售'},
+      {id:9, date:'2026-12-10', model:'苹果12电池', memory:'电池', color:'电池', buy:75, sell:150, status:'已售'},
+      {id:10, date:'2026-12-11', model:'苹果15pro', memory:'256', color:'钛色', buy:3550, sell:null, status:'在库'},
+      {id:11, date:'2026-12-12', model:'苹果15pm', memory:'256', color:'钛色', buy:2800, sell:3000, status:'已售'},
+      {id:12, date:'2026-12-12', model:'苹果duo', memory:'256', color:'白色', buy:15000, sell:15180, status:'已售'},
+      {id:13, date:'2026-12-12', model:'华为畅享80', memory:'8+256', color:'黑色', buy:980, sell:1010, status:'已售'},
+      {id:14, date:'2026-12-13', model:'苹果14PM（坏机器）', memory:'256', color:'蓝色', buy:550, sell:600, status:'已售'},
+      {id:15, date:'2026-12-13', model:'苹果13PM（坏机器）', memory:'128', color:'蓝色', buy:1600, sell:1850, status:'已售'},
+      {id:16, date:'2026-12-13', model:'华为P40PRO（坏机器）', memory:'8+128', color:'黑色', buy:90, sell:120, status:'已售'},
+      {id:17, date:'2026-12-13', model:'苹果18pro', memory:'256', color:'酒红色', buy:8350, sell:8600, status:'已售'},
+      {id:18, date:'2026-12-13', model:'苹果14', memory:'128', color:'白色', buy:1300, sell:null, status:'在库'},
+      {id:19, date:'2026-12-13', model:'苹果16pm', memory:'256', color:'钛色', buy:4800, sell:null, status:'在库'},
+      {id:20, date:'2026-12-14', model:'小米12s', memory:'12+256', color:'白色', buy:600, sell:800, status:'已售'},
+      {id:21, date:'2026-12-14', model:'小米12s', memory:'12+256', color:'白色', buy:600, sell:650, status:'已售'},
+      {id:22, date:'2026-12-14', model:'小米12s', memory:'12+256', color:'白色', buy:600, sell:650, status:'已售'},
+      {id:23, date:'2026-12-14', model:'小米12s', memory:'12+256', color:'白色', buy:600, sell:600, status:'已售'},
+      {id:24, date:'2026-12-14', model:'小米12s', memory:'12+256', color:'蓝色', buy:600, sell:800, status:'已售'},
+      {id:25, date:'2026-12-14', model:'小米12s', memory:'12+256', color:'黑色', buy:600, sell:800, status:'已售'},
+      {id:26, date:'2026-12-15', model:'美版苹果15pm卡贴', memory:'256', color:'白色', buy:1530, sell:1950, status:'已售'},
+      {id:27, date:'2026-12-15', model:'老年机', memory:'老年机', color:'白色', buy:85, sell:150, status:'已售'},
+      {id:28, date:'2026-12-15', model:'oppoA11', memory:'8+256', color:'蓝色', buy:210, sell:260, status:'已售'},
+      {id:29, date:'2026-12-16', model:'华为nove', memory:'换总成', color:'蓝色', buy:200, sell:280, status:'已售'},
+      {id:30, date:'2026-12-16', model:'苹果11pro', memory:'256', color:'黑色', buy:500, sell:null, status:'在库'},
+      {id:31, date:'2026-12-17', model:'苹果16promax', memory:'512', color:'金色', buy:5200, sell:5450, status:'已售'},
+      {id:32, date:'2026-12-17', model:'苹果duo', memory:'256', color:'白色', buy:13400, sell:13400, status:'已售'},
+      {id:33, date:'2026-12-17', model:'苹果17promax', memory:'256', color:'橙色', buy:6000, sell:6600, status:'已售'},
+      {id:34, date:'2026-12-17', model:'华为畅享70X活力版', memory:'256', color:'黑金', buy:400, sell:500, status:'已售'},
+      {id:35, date:'2026-12-18', model:'苹果15', memory:'256', color:'黑色', buy:2000, sell:2350, status:'已售'},
+      {id:36, date:'2026-12-18', model:'小米17promax', memory:'12+512', color:'白色', buy:3411, sell:3600, status:'已售'},
+      {id:37, date:'2026-12-18', model:'苹果17promax', memory:'256', color:'白色', buy:6530, sell:6850, status:'已售'},
+      {id:38, date:'2026-12-18', model:'iqoo z1', memory:'8+128', color:'蓝色', buy:220, sell:null, status:'在库'},
+      {id:39, date:'2026-12-18', model:'oppo A52', memory:'8+128', color:'蓝色', buy:120, sell:null, status:'在库'},
+      {id:40, date:'2026-12-19', model:'红米14C', memory:'4+64', color:'黑色', buy:300, sell:360, status:'已售'},
+      {id:41, date:'2026-12-20', model:'苹果13', memory:'128', color:'蓝色', buy:1300, sell:null, status:'在库'},
+      {id:42, date:'2026-12-20', model:'小米14u', memory:'换屏幕和后盖', color:'白色', buy:600, sell:700, status:'已售'},
+      {id:43, date:'2026-12-21', model:'美版苹果15pm卡贴', memory:'256', color:'白色', buy:1950, sell:null, status:'在库'},
+      {id:44, date:'2026-12-21', model:'苹果16', memory:'256', color:'白色', buy:2700, sell:null, status:'在库'},
+      {id:45, date:'2026-12-21', model:'苹果X', memory:'64', color:'白色', buy:300, sell:400, status:'已售'},
+      {id:46, date:'2026-12-21', model:'苹果17promax', memory:'512', color:'白色', buy:7250, sell:7600, status:'已售'},
+      {id:47, date:'2026-12-22', model:'小米13', memory:'12+256', color:'白色', buy:1100, sell:null, status:'在库'},
+      {id:48, date:'2026-12-22', model:'小米15pro', memory:'16+1t', color:'绿色', buy:2400, sell:null, status:'在库'},
+      {id:49, date:'2026-12-22', model:'苹果18promax', memory:'512', color:'蓝色', buy:10750, sell:null, status:'在库'},
+      {id:50, date:'2026-12-22', model:'苹果17promax', memory:'512', color:'白色', buy:8000, sell:null, status:'在库'},
+      {id:51, date:'2026-12-22', model:'苹果13pro', memory:'换电池', color:'蓝色', buy:104, sell:150, status:'已售'},
+      {id:52, date:'2026-12-22', model:'vivo x3', memory:'换屏幕', color:'蓝色', buy:90, sell:150, status:'已售'},
+      {id:53, date:'2026-12-23', model:'华为mate x5', memory:'12+512', color:'绿色', buy:3700, sell:null, status:'在库'},
+      {id:54, date:'2026-12-23', model:'荣耀700', memory:'12+512', color:'白色', buy:3000, sell:3200, status:'已售'},
+      {id:55, date:'2026-12-24', model:'苹果17promax', memory:'256', color:'橙色', buy:6900, sell:null, status:'在库'},
+      {id:56, date:'2026-12-24', model:'苹果16promax', memory:'256', color:'钛色', buy:4300, sell:4400, status:'已售'},
+      {id:57, date:'2026-12-25', model:'华为P40', memory:'换电池', color:'黑色', buy:50, sell:80, status:'已售'},
+      {id:58, date:'2026-12-25', model:'小米', memory:'换开机键', color:'粉色', buy:25, sell:60, status:'已售'}
+    ],
+    accessories: [
+      {id:1, brand:'苹果', name:'原装数据线', cost:28, qty:50},
+      {id:2, brand:'膜1', name:'机器软膜', cost:99, qty:4},
+      {id:3, brand:'膜2', name:'机器升级软膜', cost:100, qty:2},
+      {id:4, brand:'充电宝1', name:'充电宝10000hm', cost:82, qty:1},
+      {id:5, brand:'充电宝2', name:'充电宝10000hm', cost:93, qty:1},
+      {id:6, brand:'充电宝3', name:'充电宝10000hm', cost:91, qty:1},
+      {id:7, brand:'苹果', name:'原装充电头', cost:90, qty:2},
+      {id:8, brand:'巨闪客K45', name:'氮化镓充电器套装', cost:28.9, qty:3},
+      {id:9, brand:'巨闪客K25', name:'氮化镓充电器套装', cost:17.9, qty:12},
+      {id:10, brand:'品胜C140', name:'苹果PD20瓦充电器PD单头', cost:25, qty:2},
+      {id:11, brand:'品胜C140', name:'苹果PD20瓦充电器套C-L', cost:35, qty:5},
+      {id:12, brand:'品胜C140', name:'苹果PD20瓦充电器套C-C', cost:35, qty:5},
+      {id:13, brand:'品胜数据线', name:'数据线C-C', cost:9.9, qty:20},
+      {id:14, brand:'品胜数据线', name:'数据线C-L苹果线', cost:11.9, qty:10},
+      {id:15, brand:'品胜数据线', name:'数据线USB老款苹果线', cost:8.9, qty:5},
+      {id:16, brand:'品胜数据线', name:'数据线USB-C老款苹果线', cost:8, qty:20},
+      {id:17, brand:'狂狼苹果膜', name:'防窥膜苹果18pro', cost:6.8, qty:5},
+      {id:18, brand:'狂狼苹果膜', name:'防窥膜苹果18promax', cost:6.8, qty:5},
+      {id:19, brand:'狂狼苹果膜', name:'防窥膜苹果17promax', cost:6.8, qty:5},
+      {id:20, brand:'狂狼苹果膜', name:'防窥膜苹果17pro', cost:6.8, qty:5},
+      {id:21, brand:'狂狼苹果膜', name:'防窥膜苹果16promax', cost:6.8, qty:5},
+      {id:22, brand:'狂狼苹果膜', name:'防窥膜苹果16pro', cost:6.8, qty:5},
+      {id:23, brand:'狂狼苹果膜', name:'防窥膜苹果15promax', cost:6.8, qty:5},
+      {id:24, brand:'狂狼苹果膜', name:'防窥膜苹果15pro', cost:6.8, qty:5},
+      {id:25, brand:'狂狼苹果膜', name:'普通膜苹果18promax', cost:2.5, qty:10},
+      {id:26, brand:'狂狼苹果膜', name:'普通膜苹果17promax', cost:2.5, qty:10},
+      {id:27, brand:'狂狼苹果膜', name:'普通膜苹果16promax', cost:2.5, qty:10},
+      {id:28, brand:'狂狼苹果膜', name:'普通膜苹果15promax', cost:2.5, qty:10},
+      {id:29, brand:'狂狼苹果膜', name:'普通膜苹果18pro', cost:2.5, qty:10},
+      {id:30, brand:'狂狼苹果膜', name:'普通膜苹果17pro', cost:2.5, qty:10},
+      {id:31, brand:'狂狼苹果膜', name:'普通膜苹果16pro', cost:2.5, qty:10},
+      {id:32, brand:'狂狼苹果膜', name:'普通膜苹果15pro', cost:2.5, qty:10},
+      {id:33, brand:'狂狼苹果膜', name:'普通膜苹果14pro', cost:1.98, qty:10},
+      {id:34, brand:'狂狼苹果膜', name:'普通膜苹果14promax', cost:1.98, qty:10},
+      {id:35, brand:'狂狼苹果膜', name:'普通膜苹果13/14/16E/17E', cost:1.98, qty:10},
+      {id:36, brand:'狂狼苹果膜', name:'普通膜苹果15/16', cost:1.98, qty:10},
+      {id:37, brand:'狂狼苹果膜', name:'普通膜苹果13promax/14plus', cost:1.98, qty:10}
+    ],
+    expenses: [
+      {id:1, type:'支出', name:'玻璃门地弹簧', unit:380, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:2, type:'支出', name:'U型锁', unit:39.9, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:3, type:'支出', name:'门市装修围布', unit:105, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:4, type:'支出', name:'灯箱布1', unit:86.3, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:5, type:'支出', name:'灯箱布2', unit:148.6, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:6, type:'支出', name:'门市门头玻璃贴纸', unit:62.6, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:7, type:'支出', name:'门口摄像头', unit:319, qty:2, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:8, type:'支出', name:'530除胶', unit:15, qty:4, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:9, type:'支出', name:'128G内存卡', unit:59, qty:2, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:10, type:'支出', name:'膜1', unit:99, qty:4, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:11, type:'支出', name:'膜2', unit:100, qty:2, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:12, type:'支出', name:'充电宝1', unit:82, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:13, type:'支出', name:'充电宝2', unit:93, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:14, type:'支出', name:'配件运费', unit:27.17, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:15, type:'支出', name:'电动窗帘', unit:565.96, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:16, type:'支出', name:'长条沙发凳', unit:264.1, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:17, type:'支出', name:'独凳', unit:35.47, qty:3, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:18, type:'支出', name:'门市电费', unit:500, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:19, type:'支出', name:'门市宽带费', unit:200, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:20, type:'支出', name:'运费', unit:27.28, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:21, type:'支出', name:'原装数据线', unit:28, qty:50, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:22, type:'支出', name:'座椅1', unit:394.61, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:23, type:'支出', name:'座椅2', unit:329, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:24, type:'支出', name:'建渣，人工', unit:50, qty:2, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:25, type:'支出', name:'开业贴纸', unit:12.78, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:26, type:'支出', name:'发财树', unit:180, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:27, type:'支出', name:'观赏鱼锦鲤5条，蝴蝶鲤5条', unit:519.87, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:28, type:'支出', name:'苹果原装充电头', unit:90, qty:2, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:29, type:'支出', name:'PD充电宝', unit:91, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:30, type:'支出', name:'营业执照框子', unit:17.98, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:31, type:'支出', name:'开业可乐', unit:21, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:32, type:'支出', name:'橡皮筋', unit:26.6, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:33, type:'支出', name:'贴膜清洁剂', unit:35.5, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:34, type:'支出', name:'封胶', unit:20, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:35, type:'支出', name:'气泡袋（手机）', unit:31.06, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:36, type:'支出', name:'手机收纳袋', unit:63.08, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:37, type:'支出', name:'门店鱼饲料（泥鳅）', unit:15, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:38, type:'支出', name:'门店纸巾', unit:31.8, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:39, type:'支出', name:'12月14日聚餐', unit:599.87, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:40, type:'支出', name:'配件膜和充电器', unit:1700, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:41, type:'支出', name:'广告布', unit:57, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:42, type:'支出', name:'杂费款不够机款转1000', unit:1000, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:43, type:'支出', name:'大疆手机麦', unit:386.1, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:44, type:'支出', name:'ai工具', unit:3242, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:45, type:'支出', name:'飓风灯', unit:150, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:46, type:'支出', name:'拍摄支架球顶360度支架', unit:220, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:47, type:'支出', name:'小米WiFi智能插座', unit:79, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:48, type:'支出', name:'摩托车加油', unit:35, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:49, type:'支出', name:'配件充电器套装和充电宝', unit:980, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:50, type:'支出', name:'验机工具', unit:231.28, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:51, type:'支出', name:'加热平台', unit:295, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:52, type:'支出', name:'保险柜', unit:1199, qty:1, paid:'已付', payer:'公款（机款）', reimb:'已报销'},
+      {id:53, type:'支出', name:'保险柜泡沫垫', unit:31, qty:1, paid:'已付', payer:'周雄', reimb:'已报销'},
+      {id:54, type:'入账', name:'对公转入500元当杂费', unit:500, qty:1, paid:'已转入', payer:'对公转入', reimb:'已报销'},
+      {id:55, type:'支出', name:'对公账户工本费', unit:40, qty:1, paid:'已付', payer:'钱亚飞', reimb:'已报销'},
+      {id:56, type:'支出', name:'对公开户年费', unit:400, qty:1, paid:'已付', payer:'对公', reimb:'已报销'},
+      {id:57, type:'支出', name:'对公手续费', unit:1.8, qty:1, paid:'已付', payer:'对公', reimb:'已报销'},
+      {id:58, type:'支出', name:'对公转入500元', unit:500, qty:1, paid:'已付', payer:'对公', reimb:'已报销'}
+    ],
+    investments: [
+      {id:1, date:'2026-10-23', amount:5960, purpose:'抖音学习'},
+      {id:2, date:'2026-10-28', amount:2400, purpose:'小程序（万机管家）'},
+      {id:3, date:'2026-11-18', amount:28000, purpose:'2026年房租'},
+      {id:4, date:'2026-11-26', amount:23200, purpose:'门店装修首笔资金'},
+      {id:5, date:'2026-12-7', amount:10000, purpose:'收机器资金'},
+      {id:6, date:'2026-12-7', amount:4222, purpose:'营业执照代办，做账(一年)，刻章备案，城管备案，罚款'},
+      {id:7, date:'2026-12-8', amount:30000, purpose:'收机器资金'},
+      {id:8, date:'2026-12-11', amount:5000, purpose:'5000元装修款'},
+      {id:9, date:'2026-12-11', amount:5000, purpose:'门店杂费报销'},
+      {id:10, date:'2026-12-13', amount:10000, purpose:'收机器资金'},
+      {id:11, date:'2026-12-17', amount:10000, purpose:'收机器资金'},
+      {id:12, date:'2026-12-18', amount:10000, purpose:'收机器资金'},
+      {id:13, date:'2026-12-23', amount:10000, purpose:'收机器资金'}
+    ],
+    nextId: {phones:59, accessories:38, expenses:59, investments:14}
+  };
+}
+
+function saveData() {
+  localStorage.setItem(DB_KEY, JSON.stringify(data));
+}
+
+function nextId(type) {
+  return data.nextId[type]++;
+}
+
+// ========== Calculations ==========
+function calcStats() {
+  const phones = data.phones;
+  const expenses = data.expenses;
+  const investments = data.investments;
+
+  const inStock = phones.filter(p => p.status === '在库');
+  const sold = phones.filter(p => p.status === '已售');
+
+  const inventoryCost = inStock.reduce((s, p) => s + (p.buy || 0), 0);
+  const soldProfit = sold.reduce((s, p) => {
+    const sell = Number(p.sell) || 0;
+    const buy  = Number(p.buy)  || 0;
+    return s + (sell - buy);
+  }, 0);
+  const totalSoldRevenue = sold.reduce((s, p) => s + (p.sell || 0), 0);
+  const totalBuyCost = phones.reduce((s, p) => s + (p.buy || 0), 0);
+
+  const machineInvest = investments.filter(i => i.purpose.includes('收机器')).reduce((s, i) => s + i.amount, 0);
+  const publicExpenses = expenses.filter(e => e.payer && e.payer.includes('公款')).reduce((s, e) => s + e.unit * e.qty, 0);
+
+  // Cash flow: 本金回归公款，利润单独计算
+  // 剩余收机公款 = 投入 - 公款支出 - 当前在库成本
+  // （已售机器的本金自动回归，不再占用公款）
+  const remainingMachine = machineInvest - publicExpenses - inventoryCost;
+
+  const totalExpenses = expenses.filter(e => !e.type || e.type === '支出').reduce((s, e) => s + (e.unit||0) * (e.qty||1), 0);
+  const unpaidExpenses = expenses.filter(e => e.paid === '未付').reduce((s, e) => s + e.unit * e.qty, 0);
+  const totalInvest = investments.reduce((s, i) => s + i.amount, 0);
+
+  const accCost = data.accessories.reduce((s, a) => s + (a.cost || 0) * (a.qty || 0), 0);
+
+  return {
+    inventoryCost, soldProfit, totalSoldRevenue, totalBuyCost,
+    remainingMachine, totalExpenses, unpaidExpenses, totalInvest,
+    inStockCount: inStock.length, soldCount: sold.length,
+    accCost, machineInvest, publicExpenses
+  };
+}
+
+// ========== Render ==========
+function renderDashboard() {
+  const s = calcStats();
+  document.getElementById('dash-cards').innerHTML = `
+    <div class="card"><div class="label">剩余收机公款</div><div class="value ${s.remainingMachine >= 0 ? 'positive' : 'negative'}">¥${s.remainingMachine.toFixed(2)}</div></div>
+    <div class="card"><div class="label">在库成本</div><div class="value warning">¥${s.inventoryCost.toFixed(2)}</div></div>
+    <div class="card"><div class="label">已售利润</div><div class="value positive">¥${s.soldProfit.toFixed(2)}</div></div>
+    <div class="card"><div class="label">在库数量</div><div class="value">${s.inStockCount} 台</div></div>
+    <div class="card"><div class="label">已售数量</div><div class="value">${s.soldCount} 台</div></div>
+    <div class="card"><div class="label">杂费总额</div><div class="value">¥${s.totalExpenses.toFixed(2)}</div></div>
+    <div class="card"><div class="label">未付杂费</div><div class="value negative">¥${s.unpaidExpenses.toFixed(2)}</div></div>
+    <div class="card"><div class="label">总投入</div><div class="value">¥${s.totalInvest.toFixed(2)}</div></div>
+    <div class="card"><div class="label">配件消耗</div><div class="value negative">¥${s.accCost.toFixed(2)}</div></div>
+  `;
+
+  const recent = [...data.phones].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 5);
+  document.getElementById('recent-phones').innerHTML = recent.length ? recent.map(p => 
+    `<div style="padding:8px 0;border-bottom:1px solid var(--border)">${p.date} · ${p.model} · ¥${p.buy} · <span class="badge ${p.status==='已售'?'sold':'in'}">${p.status}</span></div>`
+  ).join('') : '<div class="empty">暂无数据</div>';
+}
+
+function renderPhones() {
+  const search = document.getElementById('phone-search').value.toLowerCase();
+  const filter = document.getElementById('phone-filter').value;
+  let list = data.phones.filter(p => {
+    const matchSearch = !search || (p.model||'').toLowerCase().includes(search) || (p.color||'').toLowerCase().includes(search);
+    const matchFilter = filter === 'all' || p.status === filter;
+    return matchSearch && matchFilter;
+  });
+  const sortVal = document.getElementById('phone-sort')?.value || 'date-desc';
+  list.sort((a,b) => {
+    if (sortVal === 'date-desc') return b.date.localeCompare(a.date);
+    if (sortVal === 'date-asc') return a.date.localeCompare(b.date);
+    if (sortVal === 'buy-desc') return (b.buy||0) - (a.buy||0);
+    if (sortVal === 'buy-asc') return (a.buy||0) - (b.buy||0);
+    if (sortVal === 'profit-desc') return ((b.sell||0)-(b.buy||0)) - ((a.sell||0)-(a.buy||0));
+    return 0;
+  });
+
+  // Summary
+  const inStock = data.phones.filter(p => p.status === '在库');
+  const sold = data.phones.filter(p => p.status === '已售' && p.sell);
+  const invCost = inStock.reduce((s,p)=>s+(p.buy||0),0);
+  const profit = sold.reduce((s,p)=>{
+    const sell = Number(p.sell)||0;
+    const buy  = Number(p.buy)||0;
+    return s + (sell - buy);
+  },0);
+  document.getElementById('phone-summary').innerHTML = `
+    <div class="card"><div class="label">在库数量</div><div class="value">${inStock.length} 台</div></div>
+    <div class="card"><div class="label">在库成本</div><div class="value warning">¥${invCost.toFixed(2)}</div></div>
+    <div class="card"><div class="label">已售利润</div><div class="value positive">¥${profit.toFixed(2)}</div></div>
+    <div class="card"><div class="label">总收机数</div><div class="value">${data.phones.length} 台</div></div>
+  `;
+
+  const tbody = document.querySelector('#phones-table tbody');
+  tbody.innerHTML = list.map(p => {
+    const profit = p.sell ? (p.sell - p.buy).toFixed(2) : '—';
+    const profitClass = p.sell ? (p.sell - p.buy >= 0 ? 'positive' : 'negative') : '';
+    return `<tr>
+      <td>${p.date}</td>
+      <td>${p.model}</td>
+      <td>${p.sn||''}</td>
+      <td>${p.memory||''}</td>
+      <td>${p.color||''}</td>
+      <td>¥${p.buy}</td>
+      <td>${p.sell ? '¥'+p.sell : '—'}</td>
+      <td class="${profitClass}">${profit}</td>
+      <td><span class="badge ${p.status==='已售'?'sold':'in'}">${p.status}</span></td>
+      <td>
+        <button class="btn secondary" style="padding:4px 8px;font-size:0.8rem" onclick="editPhone(${p.id})">编辑</button>
+        <button class="btn danger" style="padding:4px 8px;font-size:0.8rem" onclick="deleteItem('phones',${p.id})">删除</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="10" class="empty">暂无数据</td></tr>';
+}
+
+function renderAccessories() {
+  const search = document.getElementById('acc-search').value.toLowerCase();
+  const list = data.accessories.filter(a => !search || (a.name||'').toLowerCase().includes(search) || (a.brand||'').toLowerCase().includes(search));
+
+  // Summary - pure cost
+  const totalCost = data.accessories.reduce((s,a)=>s+(a.cost||0)*(a.qty||0),0);
+  const totalQty = data.accessories.reduce((s,a)=>s+(a.qty||0),0);
+  document.getElementById('acc-summary').innerHTML = `
+    <div class="card"><div class="label">配件总消耗</div><div class="value negative">¥${totalCost.toFixed(2)}</div></div>
+    <div class="card"><div class="label">消耗件数</div><div class="value">${totalQty}</div></div>
+  `;
+
+  const tbody = document.querySelector('#acc-table tbody');
+  tbody.innerHTML = list.map(a => {
+    const total = (a.cost||0) * (a.qty||0);
+    return `<tr>
+      <td>${a.brand||''}</td>
+      <td>${a.name}</td>
+      <td>¥${a.cost}</td>
+      <td>${a.qty}</td>
+      <td class="negative">¥${total.toFixed(2)}</td>
+      <td>
+        <button class="btn secondary" style="padding:4px 8px;font-size:0.8rem" onclick="editAcc(${a.id})">编辑</button>
+        <button class="btn danger" style="padding:4px 8px;font-size:0.8rem" onclick="deleteItem('accessories',${a.id})">删除</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" class="empty">暂无数据</td></tr>';
+}
+
+function renderExpenses() {
+  const search = document.getElementById('exp-search').value.toLowerCase();
+  let list = data.expenses.filter(e => !search || (e.name||'').toLowerCase().includes(search));
+  const sortVal = document.getElementById('exp-sort')?.value || 'id-desc';
+  list.sort((a,b) => {
+    if (sortVal === 'id-desc') return (b.id||0) - (a.id||0);
+    if (sortVal === 'amount-desc') return ((b.unit||0)*(b.qty||1)) - ((a.unit||0)*(a.qty||1));
+    if (sortVal === 'amount-asc') return ((a.unit||0)*(a.qty||1)) - ((b.unit||0)*(b.qty||1));
+    if (sortVal === 'name') return (a.name||'').localeCompare(b.name||'');
+    return 0;
+  });
+
+  // Summary with balance
+  const income = data.expenses.filter(e => e.type === '入账').reduce((s,e)=>s + (e.unit||0)*(e.qty||1), 0);
+  const expense = data.expenses.filter(e => e.type === '支出' || !e.type).reduce((s,e)=>s + (e.unit||0)*(e.qty||1), 0);
+  const withdraw = data.expenses.filter(e => e.type === '提现').reduce((s,e)=>s + (e.unit||0)*(e.qty||1), 0);
+  const balance = income - expense - withdraw;
+
+  document.getElementById('exp-summary').innerHTML = `
+    <div class="card"><div class="label">入账总额</div><div class="value positive">¥${income.toFixed(2)}</div></div>
+    <div class="card"><div class="label">支出总额</div><div class="value negative">¥${expense.toFixed(2)}</div></div>
+    <div class="card"><div class="label">提现总额</div><div class="value warning">¥${withdraw.toFixed(2)}</div></div>
+    <div class="card"><div class="label">余额</div><div class="value ${balance>=0?'positive':'negative'}">¥${balance.toFixed(2)}</div></div>
+  `;
+
+  const tbody = document.querySelector('#exp-table tbody');
+  tbody.innerHTML = list.map(e => {
+    const total = (e.unit||0) * (e.qty||1);
+    const type = e.type || '支出';
+    const typeClass = type === '入账' ? 'positive' : (type === '提现' ? 'warning' : 'negative');
+    return `<tr>
+      <td class="${typeClass}">${type}</td>
+      <td>${e.name}</td>
+      <td>¥${e.unit}</td>
+      <td>${e.qty||1}</td>
+      <td class="${typeClass}">¥${total.toFixed(2)}</td>
+      <td><span class="badge ${e.paid==='已付'?'paid':'unpaid'}">${e.paid||'已付'}</span></td>
+      <td>${e.payer||''}</td>
+      <td>
+        <button class="btn secondary" style="padding:4px 8px;font-size:0.8rem" onclick="editExp(${e.id})">编辑</button>
+        <button class="btn danger" style="padding:4px 8px;font-size:0.8rem" onclick="deleteItem('expenses',${e.id})">删除</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" class="empty">暂无数据</td></tr>';
+}
+
+function renderInvestments() {
+  const list = [...data.investments].sort((a,b) => b.date.localeCompare(a.date));
+
+  // Summary
+  const total = data.investments.reduce((s,i)=>s+i.amount,0);
+  const machine = data.investments.filter(i=>i.purpose.includes('收机器')).reduce((s,i)=>s+i.amount,0);
+  document.getElementById('inv-summary').innerHTML = `
+    <div class="card"><div class="label">总投入</div><div class="value">¥${total.toFixed(2)}</div></div>
+    <div class="card"><div class="label">收机器资金</div><div class="value positive">¥${machine.toFixed(2)}</div></div>
+    <div class="card"><div class="label">投入次数</div><div class="value">${data.investments.length} 笔</div></div>
+  `;
+
+  const tbody = document.querySelector('#inv-table tbody');
+  tbody.innerHTML = list.map(i => `<tr>
+    <td>${i.date}</td>
+    <td>¥${i.amount}</td>
+    <td>${i.purpose}</td>
+    <td>
+      <button class="btn secondary" style="padding:4px 8px;font-size:0.8rem" onclick="editInv(${i.id})">编辑</button>
+      <button class="btn danger" style="padding:4px 8px;font-size:0.8rem" onclick="deleteItem('investments',${i.id})">删除</button>
+    </td>
+  </tr>`).join('') || '<tr><td colspan="4" class="empty">暂无数据</td></tr>';
+}
+
+function renderAll() {
+  renderDashboard();
+  renderPhones();
+  renderAccessories();
+  renderExpenses();
+  renderInvestments();
+}
+
+// ========== Navigation ==========
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.section).classList.add('active');
+  });
+});
+
+// ========== Search listeners ==========
+document.getElementById('phone-search').addEventListener('input', renderPhones);
+document.getElementById('phone-filter').addEventListener('change', renderPhones);
+document.getElementById('acc-search').addEventListener('input', renderAccessories);
+document.getElementById('exp-search').addEventListener('input', renderExpenses);
+
+// ========== Modals ==========
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function openPhoneModal(phone) {
+  document.getElementById('phone-modal-title').textContent = phone ? '编辑手机' : '新增手机';
+  document.getElementById('phone-id').value = phone ? phone.id : '';
+  document.getElementById('phone-date').value = phone ? phone.date : new Date().toISOString().slice(0,10);
+  document.getElementById('phone-model').value = phone ? phone.model : '';
+  document.getElementById('phone-sn').value = phone ? (phone.sn||'') : '';
+  document.getElementById('phone-memory').value = phone ? (phone.memory||'') : '';
+  document.getElementById('phone-color').value = phone ? (phone.color||'') : '';
+  document.getElementById('phone-buy').value = phone ? phone.buy : '';
+  document.getElementById('phone-sell').value = phone && phone.sell ? phone.sell : '';
+  document.getElementById('phone-status').value = phone ? phone.status : '在库';
+  openModal('phone-modal');
+}
+function editPhone(id) { openPhoneModal(data.phones.find(p => p.id === id)); }
+
+function openAccModal(acc) {
+  document.getElementById('acc-modal-title').textContent = acc ? '编辑配件' : '新增配件';
+  document.getElementById('acc-id').value = acc ? acc.id : '';
+  document.getElementById('acc-brand').value = acc ? (acc.brand||'') : '';
+  document.getElementById('acc-name').value = acc ? acc.name : '';
+  document.getElementById('acc-cost').value = acc ? acc.cost : '';
+  document.getElementById('acc-qty').value = acc ? acc.qty : '';
+  openModal('acc-modal');
+}
+function editAcc(id) { openAccModal(data.accessories.find(a => a.id === id)); }
+
+function openExpModal(exp) {
+  document.getElementById('exp-modal-title').textContent = exp ? '编辑杂费' : '新增杂费';
+  document.getElementById('exp-id').value = exp ? exp.id : '';
+  document.getElementById('exp-type').value = exp ? (exp.type || '支出') : '支出';
+  document.getElementById('exp-name').value = exp ? exp.name : '';
+  document.getElementById('exp-unit').value = exp ? exp.unit : '';
+  document.getElementById('exp-qty').value = exp ? exp.qty : 1;
+  document.getElementById('exp-paid').value = exp ? exp.paid : '已付';
+  document.getElementById('exp-payer').value = exp ? exp.payer : '周雄';
+  document.getElementById('exp-reimb').value = exp ? exp.reimb : '已报销';
+  openModal('exp-modal');
+}
+function editExp(id) { openExpModal(data.expenses.find(e => e.id === id)); }
+
+function openInvModal(inv) {
+  document.getElementById('inv-modal-title').textContent = inv ? '编辑投入' : '新增资金投入';
+  document.getElementById('inv-id').value = inv ? inv.id : '';
+  document.getElementById('inv-date').value = inv ? inv.date : new Date().toISOString().slice(0,10);
+  document.getElementById('inv-amount').value = inv ? inv.amount : '';
+  document.getElementById('inv-purpose').value = inv ? inv.purpose : '';
+  openModal('inv-modal');
+}
+function editInv(id) { openInvModal(data.investments.find(i => i.id === id)); }
+
+// ========== Form submits ==========
+document.getElementById('phone-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = document.getElementById('phone-id').value;
+  const sellVal = document.getElementById('phone-sell').value;
+  const sell = sellVal ? parseFloat(sellVal) : null;
+  // 填了卖价就自动视为已售，本金回归公款
+  const status = sell ? '已售' : document.getElementById('phone-status').value;
+  const item = {
+    date: document.getElementById('phone-date').value,
+    model: document.getElementById('phone-model').value,
+    sn: document.getElementById('phone-sn').value,
+    memory: document.getElementById('phone-memory').value,
+    color: document.getElementById('phone-color').value,
+    buy: parseFloat(document.getElementById('phone-buy').value) || 0,
+    sell: sell,
+    status: status
+  };
+  if (id) {
+    const idx = data.phones.findIndex(p => p.id == id);
+    data.phones[idx] = { ...data.phones[idx], ...item };
+  } else {
+    data.phones.push({ id: nextId('phones'), ...item });
+  }
+  saveData(); renderAll(); closeModal('phone-modal');
+});
+
+document.getElementById('acc-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = document.getElementById('acc-id').value;
+  const item = {
+    brand: document.getElementById('acc-brand').value,
+    name: document.getElementById('acc-name').value,
+    cost: parseFloat(document.getElementById('acc-cost').value) || 0,
+    qty: parseInt(document.getElementById('acc-qty').value) || 1
+  };
+  if (id) {
+    const idx = data.accessories.findIndex(a => a.id == id);
+    data.accessories[idx] = { ...data.accessories[idx], ...item };
+  } else {
+    data.accessories.push({ id: nextId('accessories'), ...item });
+  }
+  saveData(); renderAll(); closeModal('acc-modal');
+});
+
+document.getElementById('exp-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = document.getElementById('exp-id').value;
+  const item = {
+    type: document.getElementById('exp-type').value,
+    name: document.getElementById('exp-name').value,
+    unit: parseFloat(document.getElementById('exp-unit').value) || 0,
+    qty: parseInt(document.getElementById('exp-qty').value) || 1,
+    paid: document.getElementById('exp-paid').value,
+    payer: document.getElementById('exp-payer').value,
+    reimb: document.getElementById('exp-reimb').value
+  };
+  if (id) {
+    const idx = data.expenses.findIndex(e => e.id == id);
+    data.expenses[idx] = { ...data.expenses[idx], ...item };
+  } else {
+    data.expenses.push({ id: nextId('expenses'), ...item });
+  }
+  saveData(); renderAll(); closeModal('exp-modal');
+});
+
+document.getElementById('inv-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = document.getElementById('inv-id').value;
+  const item = {
+    date: document.getElementById('inv-date').value,
+    amount: parseFloat(document.getElementById('inv-amount').value),
+    purpose: document.getElementById('inv-purpose').value
+  };
+  if (id) {
+    const idx = data.investments.findIndex(i => i.id == id);
+    data.investments[idx] = { ...data.investments[idx], ...item };
+  } else {
+    data.investments.push({ id: nextId('investments'), ...item });
+  }
+  saveData(); renderAll(); closeModal('inv-modal');
+});
+
+function deleteItem(type, id) {
+  if (!confirm('确定删除？')) return;
+  data[type] = data[type].filter(item => item.id !== id);
+  saveData(); renderAll();
+}
+
+// Close modal on backdrop click
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+});
+
+// ========== Export / Import ==========
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '创造汽机门市数据_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!imported.phones || !imported.expenses || !imported.investments) {
+        alert('文件格式不正确');
+        return;
+      }
+      if (!confirm('导入会覆盖当前所有数据，确定继续？')) return;
+      data = imported;
+      saveData();
+      renderAll();
+      alert('导入成功');
+    } catch (err) {
+      alert('导入失败：文件格式错误');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ========== Export Image ==========
+function exportImage() {
+  const el = document.querySelector('.app');
+  if (!window.html2canvas) {
+    alert('图片导出库加载中，请稍后再试');
+    return;
+  }
+  html2canvas(el, {backgroundColor: '#0f172a', scale: 2}).then(canvas => {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = '创造汽机门市_' + new Date().toISOString().slice(0,10) + '.png';
+    a.click();
+  });
+}
+
+// ========== Export Table (CSV) ==========
+function exportTable() {
+  let csv = '\uFEFF'; // BOM for Excel
+  // Phones
+  csv += '手机库存\n';
+  csv += '日期,型号,序列号,内存,颜色,收价,卖价,利润,状态\n';
+  data.phones.forEach(p => {
+    const profit = p.sell ? (p.sell - p.buy).toFixed(2) : '';
+    csv += `"${p.date}","${p.model}","${p.sn||''}","${p.memory||''}","${p.color||''}",${p.buy},${p.sell||''},${profit},"${p.status}"\n`;
+  });
+  csv += '\n杂费明细\n';
+  csv += '类型,名称,金额,数量,合计,状态,付款人\n';
+  data.expenses.forEach(e => {
+    const total = (e.unit||0) * (e.qty||1);
+    csv += `"${e.type||'支出'}","${e.name}",${e.unit},${e.qty||1},${total.toFixed(2)},"${e.paid||''}","${e.payer||''}"\n`;
+  });
+  csv += '\n资金投入\n';
+  csv += '日期,金额,用途\n';
+  data.investments.forEach(i => {
+    csv += `"${i.date}",${i.amount},"${i.purpose}"\n`;
+  });
+
+  const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '创造汽机门市表格_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ========== Transfer ==========
+function openTransferModal() {
+  document.getElementById('transfer-amount').value = '';
+  document.getElementById('transfer-note').value = '';
+  openModal('transfer-modal');
+}
+
+document.getElementById('transfer-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const amount = parseFloat(document.getElementById('transfer-amount').value);
+  const note = document.getElementById('transfer-note').value || '从收机公款调拨';
+  if (!amount || amount <= 0) { alert('请输入有效金额'); return; }
+
+  // Add as 入账 to expenses, payer 公款（机款） so it reduces remaining machine funds
+  data.expenses.push({
+    id: nextId('expenses'),
+    type: '入账',
+    name: note,
+    unit: amount,
+    qty: 1,
+    paid: '已付',
+    payer: '公款（机款）',
+    reimb: '已报销'
+  });
+  saveData();
+  renderAll();
+  closeModal('transfer-modal');
+  alert('调拨成功，金额已计入杂费入账');
+});
+
+// ========== Import Table (CSV) ==========
+function importTable(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const isExcel = /\.(xlsx|xls)$/i.test(file.name);
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      let rows = [];
+
+      if (isExcel) {
+        if (!window.XLSX) {
+          alert('Excel 解析库加载中，请稍后再试或刷新页面');
+          input.value = '';
+          return;
+        }
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
+        rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      } else {
+        // CSV
+        const text = e.target.result;
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        function parseCSV(line) {
+          const result = [];
+          let current = '';
+          let inQuotes = false;
+          for (let i = 0; i < line.length; i++) {
+            const c = line[i];
+            if (c === '"') { inQuotes = !inQuotes; }
+            else if (c === ',' && !inQuotes) { result.push(current); current = ''; }
+            else current += c;
+          }
+          result.push(current);
+          return result.map(s => s.trim());
+        }
+        rows = lines.map(parseCSV);
+      }
+
+      if (rows.length < 2) { alert('表格内容为空'); input.value = ''; return; }
+
+      const headers = rows[0].map(h => String(h).trim().toLowerCase());
+      const type = headers.some(h => h.includes('型号') || h === 'model') ? 'phones' :
+                   (headers.some(h => h.includes('名称')) && headers.some(h => h.includes('金额') || h.includes('单价'))) ? 'expenses' : null;
+
+      if (!type) {
+        alert('无法识别表格类型。\n手机表格请包含「型号」列；\n杂费表格请包含「名称」和「金额」列。');
+        input.value = '';
+        return;
+      }
+
+      const getIdx = (names) => {
+        for (const n of names) {
+          const idx = headers.findIndex(h => h.includes(n.toLowerCase()) || h === n.toLowerCase());
+          if (idx >= 0) return idx;
+        }
+        return -1;
+      };
+
+      let added = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const cols = rows[i];
+        if (!cols || cols.every(c => c === '' || c == null)) continue;
+
+        const get = (names) => {
+          const idx = getIdx(names);
+          return idx >= 0 ? String(cols[idx] ?? '').trim() : '';
+        };
+
+        if (type === 'phones') {
+          const item = {
+            id: nextId('phones'),
+            date: get(['日期', 'date']) || new Date().toISOString().slice(0,10),
+            model: get(['型号', '品牌型号', 'model']) || '',
+            sn: get(['序列号', 'sn', 'imei']) || '',
+            memory: get(['内存', 'memory']) || '',
+            color: get(['颜色', 'color']) || '',
+            buy: parseFloat(get(['收价', 'buy'])) || 0,
+            sell: get(['卖价', 'sell']) ? parseFloat(get(['卖价', 'sell'])) : null,
+            status: get(['状态', 'status']) || (get(['卖价']) ? '已售' : '在库')
+          };
+          if (item.model) { data.phones.push(item); added++; }
+        } else if (type === 'expenses') {
+          const item = {
+            id: nextId('expenses'),
+            type: get(['类型', 'type']) || '支出',
+            name: get(['名称', 'name']) || '',
+            unit: parseFloat(get(['金额', '单价', 'unit'])) || 0,
+            qty: parseInt(get(['数量', 'qty'])) || 1,
+            paid: get(['状态', '已付']) || '已付',
+            payer: get(['付款人', 'payer']) || '周雄',
+            reimb: '已报销'
+          };
+          if (item.name) { data.expenses.push(item); added++; }
+        }
+      }
+
+      if (added > 0) {
+        saveData();
+        renderAll();
+        alert('成功导入 ' + added + ' 条数据');
+      } else {
+        alert('没有导入任何有效数据');
+      }
+    } catch (err) {
+      alert('导入失败：' + err.message);
+    }
+    input.value = '';
+  };
+
+  if (isExcel) {
+    reader.readAsArrayBuffer(file);
+  } else {
+    reader.readAsText(file, 'UTF-8');
+  }
+}
+
+// Init
+renderAll();
+</script>
+</body>
+</html>
